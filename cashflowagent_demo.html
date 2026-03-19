@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>cashflowagent.ai — Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F5F5F5;color:#111}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left}
+.tab-btn{border:none;background:none;padding:14px 18px;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;color:#6B7280;white-space:nowrap}
+.tab-btn.active{font-weight:700;color:#8C1D40;border-bottom:3px solid #8C1D40}
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:20px}
+.metric-card{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:16px 20px;flex:1;min-width:150px}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;display:inline-block}
+.tp-badge{background:#8C1D40;color:#FFC627;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;flex-shrink:0}
+.toggle{width:36px;height:20px;border-radius:10px;position:relative;cursor:pointer;flex-shrink:0;transition:background .15s;display:inline-block}
+.toggle .knob{position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:2px;transition:left .15s}
+.sm-toggle{width:28px;height:16px;border-radius:8px;position:relative;cursor:pointer;flex-shrink:0;display:inline-block;transition:background .15s}
+.sm-toggle .knob{position:absolute;width:12px;height:12px;background:#fff;border-radius:50%;top:2px;transition:left .15s}
+.priority-bar{height:6px;background:#E5E7EB;border-radius:3px;flex:1}
+.priority-fill{height:100%;border-radius:3px}
+.exec-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #2D2D2D}
+.status-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.run-btn{background:#8C1D40;color:#fff;border:none;border-radius:8px;padding:14px 40px;font-size:16px;font-weight:700;transition:background .15s}
+.run-btn:disabled{background:#9CA3AF;cursor:default}
+.run-btn:hover:not(:disabled){background:#7a1935}
+.field-label{font-size:10px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.field-input{width:100%;border:1px solid #D1D5DB;border-radius:6px;padding:6px 10px;font-size:12px;color:#111;background:#fff}
+.field-input:focus{outline:none;border-color:#8C1D40}
+select.field-input{cursor:pointer}
+.note-input{resize:vertical;min-height:52px;max-height:100px}
+.skipped-banner{background:#FEF3C7;border-radius:6px;padding:3px 9px;font-size:11px;color:#92400E;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.ch-group{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ch-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600}
+.priority-btn{background:none;border:1px solid #D1D5DB;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;font-weight:700;transition:all .15s}
+.priority-btn.hi{border-color:#DC2626;color:#DC2626}
+.priority-btn.med{border-color:#D97706;color:#D97706}
+.priority-btn.lo{border-color:#16A34A;color:#16A34A}
+.priority-btn.hi.sel{background:#DC2626;color:#fff;border-color:#DC2626}
+.priority-btn.med.sel{background:#D97706;color:#fff;border-color:#D97706}
+.priority-btn.lo.sel{background:#16A34A;color:#fff;border-color:#16A34A}
+.run-selected-btn{background:#8C1D40;color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s}
+.run-selected-btn:hover{background:#7a1935}
+.backend-live{background:#14532D;color:#86EFAC;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px}
+.backend-off{background:#7F1D1D;color:#FCA5A5;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px}
+.backend-checking{background:#1E3A5F;color:#93C5FD;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px}
+.sim-banner{background:#78350F;border:1px solid #92400E;color:#FCD34D;padding:10px 16px;border-radius:8px;font-size:12px;margin-bottom:20px;display:flex;gap:10px;align-items:center}
+.live-banner{background:#14532D;border:1px solid #166534;color:#86EFAC;padding:10px 16px;border-radius:8px;font-size:12px;margin-bottom:20px;display:flex;gap:10px;align-items:center}
+.hist-run{background:#fff;border:1px solid #E5E7EB;border-radius:10px;margin-bottom:12px;overflow:hidden}
+.hist-run-header{padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hist-run-header:hover{background:#FAFAFA}
+.hist-actions{padding:0 18px 14px}
+.hist-action-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #F3F4F6;font-size:12px;flex-wrap:wrap}
+.channel-icon{font-size:14px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+const API = ""; // relative URLs — served by Flask at http://localhost:5000
+
+const C = {
+  maroon:"#8C1D40",gold:"#FFC627",black:"#111111",gray:"#F5F5F5",
+  border:"#E5E7EB",green:"#16A34A",yellow:"#D97706",orange:"#EA580C",
+  red:"#DC2626",blue:"#2563EB",purple:"#7C3AED",teal:"#0891B2",muted:"#6B7280",
+};
+
+const COMPANY = "Mesa Kitchen Equipment Co.";
+
+const INVOICES = [
+  {id:"INV-2024-0401",customer:"Riverside Hotel Group",   contact:"James Whitfield",phone:"+16025550101",email:"james@riversidehotel.com",  amount:48750,due:"2024-11-15",daysOverdue:60,ptp:null,         dispute:null,    emails:6,calls:2,sms:3,priority:98,touchpoint:"T7",sentiment:"frustrated", payHistory:"Usually pays 15d late",  confidence:0.61},
+  {id:"INV-2024-0512",customer:"Summit Catering Group",   contact:"Priya Sharma",   phone:"+16025550202",email:"priya@summitcatering.com",   amount:31200,due:"2024-12-01",daysOverdue:30,ptp:"2025-03-10",dispute:null,    emails:4,calls:1,sms:2,priority:87,touchpoint:"T6",sentiment:"cooperative",payHistory:"1 broken promise",       confidence:0.79},
+  {id:"INV-2024-0634",customer:"Blue Mesa Restaurants",   contact:"Carlos Rivera",  phone:"+16025550303",email:"carlos@bluemesa.com",        amount:22400,due:"2024-12-20",daysOverdue:7, ptp:null,         dispute:"price", emails:3,calls:0,sms:1,priority:82,touchpoint:"T5",sentiment:"frustrated", payHistory:"Disputes often",          confidence:0.72},
+  {id:"INV-2024-0721",customer:"Phoenix Grand Hotel",     contact:"Sarah Chen",     phone:"+16025550404",email:"schen@phoenixgrand.com",     amount:67500,due:"2025-01-05",daysOverdue:1, ptp:null,         dispute:null,    emails:2,calls:1,sms:0,priority:79,touchpoint:"T4",sentiment:"neutral",    payHistory:"Pays on time 80%",        confidence:0.84},
+  {id:"INV-2024-0845",customer:"Desert Hospitality LLC",  contact:"Mike Torres",    phone:"+16025550505",email:"mtorres@deserthospitality.com",amount:15800,due:"2025-01-08",daysOverdue:0,ptp:null,        dispute:null,    emails:1,calls:0,sms:0,priority:71,touchpoint:"T3",sentiment:"cooperative",payHistory:"Reliable payer",          confidence:0.91},
+  {id:"INV-2024-0923",customer:"Scottsdale Resort & Spa", contact:"Linda Park",     phone:"+16025550606",email:"lpark@scottsdaleresort.com",  amount:43200,due:"2025-01-15",daysOverdue:0, ptp:null,         dispute:null,    emails:1,calls:0,sms:0,priority:65,touchpoint:"T2",sentiment:"cooperative",payHistory:"Always early",            confidence:0.95},
+  {id:"INV-2024-1012",customer:"Metro Food Services",     contact:"David Kim",      phone:"+16025550707",email:"dkim@metrofood.com",          amount:9800, due:"2025-01-20",daysOverdue:0, ptp:null,         dispute:null,    emails:0,calls:0,sms:0,priority:55,touchpoint:"T1",sentiment:"cooperative",payHistory:"New customer",            confidence:0.88},
+  {id:"INV-2024-1134",customer:"Tucson Kitchen Supply",   contact:"Angela Brown",   phone:"+16025550808",email:"abrown@tucsonkitchen.com",    amount:28900,due:"2024-10-01",daysOverdue:90,ptp:null,         dispute:"quantity",emails:8,calls:3,sms:4,priority:96,touchpoint:"T8",sentiment:"hostile",   payHistory:"3 broken promises",      confidence:0.45},
+  {id:"INV-2024-1256",customer:"AZ Restaurant Partners",  contact:"Tom Walsh",      phone:"+16025550909",email:"twalsh@azrestaurant.com",     amount:18600,due:"2024-12-10",daysOverdue:21,ptp:"2025-03-25",dispute:null,    emails:3,calls:1,sms:2,priority:74,touchpoint:"T5",sentiment:"neutral",    payHistory:"Slow but pays",          confidence:0.82},
+  {id:"INV-2024-1389",customer:"Chandler Hotels Inc",     contact:"Rachel Moore",   phone:"+16025551010",email:"rmoore@chandlerhotels.com",   amount:54100,due:"2025-01-12",daysOverdue:0, ptp:null,         dispute:null,    emails:1,calls:0,sms:0,priority:60,touchpoint:"T2",sentiment:"cooperative",payHistory:"Reliable, large acct",   confidence:0.93},
+  {id:"INV-2024-1445",customer:"Verde Valley Catering",   contact:"Jose Martinez",  phone:"+16025551111",email:"jmartinez@verdevalley.com",   amount:7400, due:"2024-11-01",daysOverdue:76,ptp:null,         dispute:null,    emails:7,calls:2,sms:3,priority:91,touchpoint:"T7",sentiment:"reluctant",  payHistory:"Always needs chasing",   confidence:0.55},
+  {id:"INV-2024-1567",customer:"Flagstaff Mountain Lodge",contact:"Beth Wilson",    phone:"+16025551212",email:"bwilson@flagstafflodge.com",  amount:12300,due:"2025-01-18",daysOverdue:0, ptp:null,         dispute:null,    emails:0,calls:0,sms:0,priority:48,touchpoint:"T1",sentiment:"cooperative",payHistory:"New customer",            confidence:0.90},
+  {id:"INV-2024-1678",customer:"Tempe University Dining", contact:"Chris Johnson",  phone:"+16025551313",email:"cjohnson@tempedining.com",    amount:33700,due:"2024-12-15",daysOverdue:45,ptp:null,         dispute:"service",emails:5,calls:2,sms:2,priority:88,touchpoint:"T6",sentiment:"frustrated",payHistory:"Disputes every other",   confidence:0.58},
+  {id:"INV-2024-1789",customer:"Mesa Convention Center",  contact:"Nancy Davis",    phone:"+16025551414",email:"ndavis@mesaconvention.com",   amount:21500,due:"2025-01-22",daysOverdue:0, ptp:null,         dispute:null,    emails:1,calls:0,sms:0,priority:52,touchpoint:"T2",sentiment:"cooperative",payHistory:"Always pays week late",  confidence:0.87},
+  {id:"INV-2024-1890",customer:"Peoria Sports Complex",   contact:"Kevin Lee",      phone:"+16025551515",email:"klee@peoriasports.com",       amount:16200,due:"2025-02-01",daysOverdue:0, ptp:null,         dispute:null,    emails:0,calls:0,sms:0,priority:40,touchpoint:"T1",sentiment:"cooperative",payHistory:"First invoice",           confidence:0.92},
+];
+
+const FORECAST = [
+  {week:"Mar 18",expected:42300,low:38000,high:46000},
+  {week:"Mar 25",expected:67800,low:61000,high:74000},
+  {week:"Apr 1", expected:31200,low:28000,high:35000},
+  {week:"Apr 8", expected:89400,low:80000,high:98000},
+  {week:"Apr 15",expected:54100,low:48000,high:60000},
+  {week:"Apr 22",expected:43200,low:39000,high:48000},
+  {week:"Apr 29",expected:71600,low:64000,high:79000},
+  {week:"May 6", expected:28900,low:26000,high:32000},
+  {week:"May 13",expected:48750,low:44000,high:54000},
+  {week:"May 20",expected:33700,low:30000,high:37000},
+  {week:"May 27",expected:22400,low:20000,high:25000},
+  {week:"Jun 3", expected:18600,low:17000,high:21000},
+  {week:"Jun 10",expected:15800,low:14000,high:18000},
+];
+
+const AGING_DATA = [
+  {bucket:"Current",   amount:202700,count:7,color:C.green  },
+  {bucket:"1-30 days", amount:75500, count:3,color:C.yellow },
+  {bucket:"31-60 days",amount:101350,count:2,color:C.orange },
+  {bucket:"61-90 days",amount:56150, count:2,color:C.red    },
+  {bucket:"90+ days",  amount:28900, count:1,color:"#7F1D1D"},
+];
+
+const SIMULATED_LOG = [
+  {time:"07:14:02",icon:"📧",customer:"Riverside Hotel Group",  action:"T7 Serious Warning email drafted & sent",        status:"delivered"},
+  {time:"07:14:05",icon:"💬",customer:"Summit Catering Group",   action:"T6 SMS: URGENT 30-day overdue notice sent",       status:"delivered"},
+  {time:"07:14:08",icon:"📧",customer:"Blue Mesa Restaurants",   action:"T5 Firm email sent — dispute flagged for review", status:"delivered"},
+  {time:"07:14:11",icon:"📞",customer:"Tucson Kitchen Supply",   action:"T8 escalated to human call queue",                status:"queued"  },
+  {time:"07:14:14",icon:"💬",customer:"Verde Valley Catering",   action:"T7 SMS: Account on hold warning sent",            status:"delivered"},
+  {time:"07:14:17",icon:"📧",customer:"Tempe University Dining", action:"T6 email sent — service dispute paused dunning",  status:"paused"  },
+];
+
+const RESPONSES = [
+  {time:"08:22:11",channel:"SMS",  icon:"💬",customer:"Summit Catering Group", message:"I already paid this yesterday",      intent:"payment_confirmed",  action:"PTP marked today · Payment verification in 2 days",        color:C.green },
+  {time:"09:05:44",channel:"Email",icon:"📧",customer:"Blue Mesa Restaurants", message:"The pricing on line 3 is wrong",     intent:"dispute_raised",     action:"Dunning paused · Dispute ticket created · AR team notified", color:C.orange},
+  {time:"09:47:30",channel:"SMS",  icon:"💬",customer:"Riverside Hotel Group", message:"Call me please",                     intent:"callback_requested", action:"Added to call queue · Auto-reply sent",                     color:C.blue  },
+  {time:"10:15:22",channel:"Call", icon:"📞",customer:"Riverside Hotel Group", message:"PTP: $48,750 by Mar 28. No dispute.",intent:"promise_to_pay",     action:"PTP $48,750 → Mar 28 · ERP updated · Confidence 91%",       color:C.green },
+  {time:"11:03:18",channel:"SMS",  icon:"💬",customer:"AZ Restaurant Partners",message:"HELP",                               intent:"support_requested",   action:"Help menu sent with payment link + support number",         color:C.teal  },
+];
+
+const RULES_INIT = [
+  {id:"T1",label:"Invoice Created (48hrs)",enabled:true, email:true, sms:false,call:false,minAmount:0,   tone:"Warm"},
+  {id:"T2",label:"14 Days Before Due",     enabled:true, email:true, sms:false,call:false,minAmount:5000,tone:"Friendly"},
+  {id:"T3",label:"7 Days Before Due",      enabled:true, email:true, sms:true, call:false,minAmount:5000,tone:"Gentle"},
+  {id:"T4",label:"1 Day After Due",        enabled:true, email:true, sms:true, call:false,minAmount:0,   tone:"Soft"},
+  {id:"T5",label:"7 Days Overdue",         enabled:true, email:true, sms:true, call:false,minAmount:0,   tone:"Firm"},
+  {id:"T6",label:"30 Days Overdue",        enabled:true, email:true, sms:true, call:true, minAmount:0,   tone:"Assertive"},
+  {id:"T7",label:"60 Days Overdue",        enabled:true, email:true, sms:true, call:true, minAmount:0,   tone:"Serious Warning"},
+  {id:"T8",label:"90+ Days Overdue",       enabled:true, email:false,sms:false,call:true, minAmount:0,   tone:"Final Notice / Legal"},
+];
+
+const TONES = ["Warm","Friendly","Gentle","Soft","Firm","Assertive","Serious Warning","Final Notice / Legal"];
+
+const DEFAULT_CHANNELS = {
+  T1:{email:true,sms:false,call:false}, T2:{email:true,sms:false,call:false},
+  T3:{email:true,sms:true, call:false}, T4:{email:true,sms:true, call:false},
+  T5:{email:true,sms:true, call:false}, T6:{email:true,sms:true, call:true},
+  T7:{email:true,sms:true, call:true},  T8:{email:false,sms:false,call:true},
+};
+const DEFAULT_TONES = {
+  T1:"Warm",T2:"Friendly",T3:"Gentle",T4:"Soft",T5:"Firm",
+  T6:"Assertive",T7:"Serious Warning",T8:"Final Notice / Legal",
+};
+
+function initOverrides() {
+  const o = {};
+  INVOICES.forEach(inv => {
+    const ch = DEFAULT_CHANNELS[inv.touchpoint] || {email:true,sms:false,call:false};
+    o[inv.id] = {
+      active: true, tone: DEFAULT_TONES[inv.touchpoint]||"Firm",
+      email: ch.email, sms: ch.sms, call: ch.call,
+      contactEmail: inv.email,
+      priority: inv.priority>85?"high":inv.priority>65?"medium":"normal",
+      note: "",
+    };
+  });
+  return o;
+}
+
+// ── Utilities ─────────────────────────────────────────────────────
+const fmt = n => "$"+n.toLocaleString();
+const agingColor = d => d<=0?C.green:d<=30?C.yellow:d<=60?C.orange:d<=90?C.red:"#7F1D1D";
+const sentimentBadge = s => ({
+  cooperative:{bg:"#DCFCE7",color:"#166534",label:"Cooperative"},
+  neutral:    {bg:"#F3F4F6",color:"#374151",label:"Neutral"},
+  frustrated: {bg:"#FEF3C7",color:"#92400E",label:"Frustrated"},
+  reluctant:  {bg:"#FEE2E2",color:"#991B1B",label:"Reluctant"},
+  hostile:    {bg:"#7F1D1D",color:"#FEE2E2",label:"Hostile"},
+}[s]||{bg:"#F3F4F6",color:"#374151",label:s});
+
+const fmtDate = iso => {
+  try { return new Date(iso).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }
+  catch(e){ return iso; }
+};
+
+// ── SVG Forecast Chart ─────────────────────────────────────────────
+function ForecastChart() {
+  const W=700,H=200,PL=52,PR=16,PT=16,PB=48;
+  const iw=W-PL-PR,ih=H-PT-PB;
+  const maxVal=Math.max(...FORECAST.map(d=>d.high));
+  const sx=i=>PL+(i/(FORECAST.length-1))*iw;
+  const sy=v=>PT+ih-(v/maxVal)*ih;
+  const bandPath=`M ${FORECAST.map((d,i)=>`${sx(i)},${sy(d.high)}`).join(" L ")} L ${[...FORECAST].reverse().map((d,i)=>`${sx(FORECAST.length-1-i)},${sy(d.low)}`).join(" L ")} Z`;
+  const ticks=[0,25000,50000,75000,100000].filter(v=>v<=maxVal*1.05);
+  const [tip,setTip]=useState(null);
+  return (
+    <div style={{position:"relative"}}>
+      <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{display:"block"}}>
+        {ticks.map(v=>(
+          <g key={v}>
+            <line x1={PL} x2={W-PR} y1={sy(v)} y2={sy(v)} stroke="#F1F5F9" strokeWidth="1"/>
+            <text x={PL-6} y={sy(v)+4} textAnchor="end" fontSize="10" fill={C.muted}>${(v/1000).toFixed(0)}k</text>
+          </g>
+        ))}
+        <path d={bandPath} fill="#E2E8F0" opacity="0.6"/>
+        <polyline points={FORECAST.map((d,i)=>`${sx(i)},${sy(d.expected)}`).join(" ")} fill="none" stroke={C.maroon} strokeWidth="2.5" strokeLinejoin="round"/>
+        {FORECAST.map((d,i)=>(
+          <circle key={i} cx={sx(i)} cy={sy(d.expected)} r="4" fill={C.maroon}
+            onMouseEnter={()=>setTip({i,d})} onMouseLeave={()=>setTip(null)} style={{cursor:"pointer"}}/>
+        ))}
+        {FORECAST.map((d,i)=>(
+          <text key={i} x={sx(i)} y={H-6} textAnchor="middle" fontSize="9" fill={C.muted} transform={`rotate(-30,${sx(i)},${H-6})`}>{d.week}</text>
+        ))}
+        {tip&&(
+          <g>
+            <rect x={Math.min(sx(tip.i)+8,W-148)} y={sy(tip.d.expected)-54} width="140" height="50" rx="6" fill="#1E1E1E"/>
+            <text x={Math.min(sx(tip.i)+16,W-140)} y={sy(tip.d.expected)-36} fontSize="11" fill={C.gold} fontWeight="700">{tip.d.week}</text>
+            <text x={Math.min(sx(tip.i)+16,W-140)} y={sy(tip.d.expected)-20} fontSize="10" fill="#ccc">Expected: <tspan fill="#fff" fontWeight="700">{fmt(tip.d.expected)}</tspan></text>
+            <text x={Math.min(sx(tip.i)+16,W-140)} y={sy(tip.d.expected)-6}  fontSize="10" fill="#888">Range: {fmt(tip.d.low)}–{fmt(tip.d.high)}</text>
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+// ── CSS Aging Chart ────────────────────────────────────────────────
+function AgingChart() {
+  const max=Math.max(...AGING_DATA.map(d=>d.amount));
+  return (
+    <div>
+      {AGING_DATA.map(d=>(
+        <div key={d.bucket} style={{marginBottom:12}}>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:11,marginBottom:4}}>
+            <span style={{display:"flex",alignItems:"center"}}><span className="dot" style={{background:d.color}}/>{d.bucket}</span>
+            <span style={{fontWeight:700}}>{fmt(d.amount)} <span style={{color:C.muted,fontWeight:400}}>({d.count})</span></span>
+          </div>
+          <div style={{background:"#F1F5F9",borderRadius:4,height:10,overflow:"hidden"}}>
+            <div style={{width:`${(d.amount/max)*100}%`,height:"100%",background:d.color,borderRadius:4}}/>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Toggle ─────────────────────────────────────────────────────────
+function Toggle({on,onChange,onColor,size="lg"}) {
+  const bg=on?(onColor||C.green):"#D1D5DB";
+  if(size==="sm") return (
+    <div className="sm-toggle" onClick={e=>{e.stopPropagation();onChange&&onChange();}} style={{background:bg}}>
+      <div className="knob" style={{left:on?14:2}}/>
+    </div>
+  );
+  return (
+    <div className="toggle" onClick={e=>{e.stopPropagation();onChange&&onChange();}} style={{background:bg}}>
+      <div className="knob" style={{left:on?18:2}}/>
+    </div>
+  );
+}
+
+// ── Metric Card ───────────────────────────────────────────────────
+function MetricCard({label,value,sub,color,trend}) {
+  return (
+    <div className="metric-card">
+      <div style={{fontSize:11,color:C.muted,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>{label}</div>
+      <div style={{fontSize:26,fontWeight:800,color:color||"#111",margin:"6px 0 2px"}}>{value}</div>
+      <div style={{fontSize:12,color:C.muted}}>{sub}</div>
+      {trend&&<div style={{fontSize:11,color:trend>0?C.red:C.green,marginTop:4}}>{trend>0?"▲":"▼"} {Math.abs(trend)}% vs last month</div>}
+    </div>
+  );
+}
+
+// ── Worklist Row ───────────────────────────────────────────────────
+function WorklistRow({inv,ov,setOv}) {
+  const [expanded,setExpanded]=useState(false);
+  const sb=sentimentBadge(inv.sentiment);
+  const ac=agingColor(inv.daysOverdue);
+  const ch=DEFAULT_CHANNELS[inv.touchpoint]||{email:true,sms:false,call:false};
+  const hasOverride=!ov.active||ov.tone!==DEFAULT_TONES[inv.touchpoint]||ov.note.trim()||
+    ov.contactEmail!==inv.email||ov.email!==ch.email||ov.sms!==ch.sms||ov.call!==ch.call;
+  const upd=(k,v)=>setOv(p=>({...p,[k]:v}));
+  const pc=p=>p==="high"?C.red:p==="medium"?C.orange:C.green;
+
+  return (
+    <div style={{background:"#fff",borderRadius:10,border:`1px solid ${C.border}`,borderLeft:`4px solid ${ov.active?ac:"#D1D5DB"}`,marginBottom:12}}>
+      {/* Main row */}
+      <div style={{padding:18,cursor:"pointer"}} onClick={()=>setExpanded(e=>!e)}>
+        <div style={{display:"flex",gap:14,alignItems:"flex-start",flexWrap:"wrap"}}>
+          <div onClick={e=>e.stopPropagation()} style={{marginTop:2,flexShrink:0}}>
+            <Toggle on={ov.active} onChange={()=>upd("active",!ov.active)}/>
+          </div>
+          <div style={{flex:"2 1 260px"}}>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:5,flexWrap:"wrap"}}>
+              <span style={{fontWeight:800,fontSize:15,color:ov.active?C.black:"#999"}}>{inv.customer}</span>
+              {!ov.active&&<span className="skipped-banner">⏭ Handling manually</span>}
+              <span className="badge" style={{background:sb.bg,color:sb.color}}>{sb.label}</span>
+              {inv.dispute&&<span className="badge" style={{background:"#FEF3C7",color:"#92400E"}}>⚠ {inv.dispute} dispute</span>}
+              {inv.ptp&&<span className="badge" style={{background:"#DCFCE7",color:"#166534"}}>✓ PTP {inv.ptp}</span>}
+              {hasOverride&&ov.active&&<span className="badge" style={{background:"#EFF6FF",color:"#1D4ED8"}}>✏ Customized</span>}
+            </div>
+            <div style={{fontSize:12,color:C.muted,marginBottom:3}}>{inv.id} · {inv.contact} · {ov.contactEmail}</div>
+            <div style={{fontSize:12,color:C.muted}}>History: {inv.payHistory} · Emails: {inv.emails} · Calls: {inv.calls} · SMS: {inv.sms}</div>
+            <div style={{display:"flex",gap:6,marginTop:7,flexWrap:"wrap"}}>
+              {ov.email&&<span style={{fontSize:10,fontWeight:700,background:"#EFF6FF",color:C.blue,padding:"2px 7px",borderRadius:10}}>📧 Email</span>}
+              {ov.sms&&<span style={{fontSize:10,fontWeight:700,background:"#F0FDFA",color:C.teal,padding:"2px 7px",borderRadius:10}}>💬 SMS</span>}
+              {ov.call&&<span style={{fontSize:10,fontWeight:700,background:"#F5F3FF",color:C.purple,padding:"2px 7px",borderRadius:10}}>📞 Call</span>}
+              <span style={{fontSize:10,fontWeight:700,padding:"2px 7px",borderRadius:10,background:"#FFFBEB",color:C.yellow}}>Tone: {ov.tone}</span>
+            </div>
+          </div>
+          <div style={{flex:"0 1 120px",textAlign:"center"}}>
+            <div style={{fontSize:22,fontWeight:800,color:inv.daysOverdue>0?ac:C.green}}>{fmt(inv.amount)}</div>
+            <div style={{fontSize:11,color:C.muted}}>Due: {inv.due}</div>
+            <div style={{fontSize:12,fontWeight:700,color:ac}}>{inv.daysOverdue>0?`${inv.daysOverdue}d overdue`:inv.daysOverdue===0?"Due today":"Upcoming"}</div>
+          </div>
+          <div style={{flex:"0 1 150px",display:"flex",flexDirection:"column",alignItems:"flex-end",gap:6}}>
+            <div style={{display:"flex",alignItems:"center",gap:6}}>
+              <span className="tp-badge">{inv.touchpoint}</span>
+              <span style={{fontSize:11,color:C.muted}}>Conf: {(inv.confidence*100).toFixed(0)}%</span>
+            </div>
+            <span style={{fontSize:11,fontWeight:700,color:pc(ov.priority)}}>
+              {ov.priority==="high"?"🔴 High":ov.priority==="medium"?"🟡 Medium":"🟢 Normal"} priority
+            </span>
+            <span style={{fontSize:11,color:C.muted}}>{expanded?"▲ Hide actions":"▼ Edit / adjust"}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Action panel */}
+      {expanded&&(
+        <div style={{borderTop:`1px solid ${C.border}`,background:"#FAFBFC",borderRadius:"0 0 10px 10px",padding:18}}>
+          <div style={{fontSize:11,fontWeight:700,color:C.muted,textTransform:"uppercase",letterSpacing:.7,marginBottom:14}}>
+            Adjust for this invoice — changes apply to next agent run
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(185px,1fr))",gap:16}}>
+            {/* Include */}
+            <div>
+              <div className="field-label">Include in run</div>
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <Toggle on={ov.active} onChange={()=>upd("active",!ov.active)}/>
+                <span style={{fontSize:12,color:ov.active?C.green:"#999",fontWeight:700}}>
+                  {ov.active?"✓ Active":"✕ Skip"}
+                </span>
+              </div>
+            </div>
+            {/* Priority */}
+            <div>
+              <div className="field-label">Priority override</div>
+              <div style={{display:"flex",gap:6}}>
+                {[["high","hi","High"],["medium","med","Med"],["normal","lo","Normal"]].map(([v,cls,lbl])=>(
+                  <button key={v} className={`priority-btn ${cls}${ov.priority===v?" sel":""}`} onClick={()=>upd("priority",v)}>{lbl}</button>
+                ))}
+              </div>
+            </div>
+            {/* Tone */}
+            <div>
+              <div className="field-label">Email tone</div>
+              <select className="field-input" value={ov.tone} onChange={e=>upd("tone",e.target.value)}>
+                {TONES.map(t=><option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
+            {/* Channels */}
+            <div>
+              <div className="field-label">Channels</div>
+              <div className="ch-group">
+                <div className="ch-item"><Toggle size="sm" on={ov.email} onChange={()=>upd("email",!ov.email)} onColor={C.blue}/><span style={{color:C.blue}}>📧 Email</span></div>
+                <div className="ch-item"><Toggle size="sm" on={ov.sms}   onChange={()=>upd("sms",!ov.sms)}     onColor={C.teal}/><span style={{color:C.teal}}>💬 SMS</span></div>
+                <div className="ch-item"><Toggle size="sm" on={ov.call}  onChange={()=>upd("call",!ov.call)}   onColor={C.purple}/><span style={{color:C.purple}}>📞 Call</span></div>
+              </div>
+            </div>
+            {/* Email */}
+            <div>
+              <div className="field-label">Contact email</div>
+              <input className="field-input" type="email" value={ov.contactEmail}
+                onChange={e=>upd("contactEmail",e.target.value)} onClick={e=>e.stopPropagation()}/>
+              {ov.contactEmail!==inv.email&&<div style={{fontSize:10,color:C.orange,marginTop:3}}>⚠ Changed from original</div>}
+            </div>
+            {/* Note */}
+            <div style={{gridColumn:"span 2"}}>
+              <div className="field-label">Context note for agent</div>
+              <textarea className="field-input note-input"
+                placeholder='e.g. "Spoke to James yesterday — wiring Friday. Hold off on SMS."'
+                value={ov.note} onChange={e=>upd("note",e.target.value)} onClick={e=>e.stopPropagation()}/>
+            </div>
+          </div>
+          <div style={{marginTop:12,display:"flex",justifyContent:"flex-end"}}>
+            <button style={{background:"none",border:"none",color:C.muted,fontSize:11,cursor:"pointer",textDecoration:"underline"}}
+              onClick={()=>{
+                const ch2=DEFAULT_CHANNELS[inv.touchpoint]||{email:true,sms:false,call:false};
+                setOv({active:true,tone:DEFAULT_TONES[inv.touchpoint]||"Firm",email:ch2.email,sms:ch2.sms,call:ch2.call,
+                       contactEmail:inv.email,priority:inv.priority>85?"high":inv.priority>65?"medium":"normal",note:""});
+              }}>Reset to defaults</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── History Run Card ───────────────────────────────────────────────
+function HistoryRunCard({run}) {
+  const [open,setOpen]=useState(false);
+  const chIcon=ch=>ch==="email"?"📧":ch==="sms"?"💬":ch==="call"?"📞":ch==="skipped"?"⏭":"❓";
+  const stColor=s=>s==="delivered"?C.green:s==="queued"?C.blue:s==="skipped"?C.muted:C.red;
+
+  return (
+    <div className="hist-run">
+      <div className="hist-run-header" onClick={()=>setOpen(o=>!o)}>
+        <div style={{fontSize:20}}>{run.emails_sent>0?"📤":"🔄"}</div>
+        <div style={{flex:1}}>
+          <div style={{fontWeight:700,fontSize:14}}>{fmtDate(run.timestamp)}</div>
+          <div style={{fontSize:12,color:C.muted}}>Run ID: {run.run_id}</div>
+        </div>
+        <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
+          {[
+            {icon:"📧",val:run.emails_sent,  lbl:"sent",   color:C.green },
+            {icon:"💬",val:run.sms_queued,   lbl:"SMS",    color:C.teal  },
+            {icon:"📞",val:run.calls_queued, lbl:"calls",  color:C.purple},
+            {icon:"⏭",val:run.skipped,      lbl:"skipped",color:C.muted },
+          ].map(s=>(
+            <div key={s.lbl} style={{textAlign:"center",minWidth:44}}>
+              <div style={{fontSize:18}}>{s.icon}</div>
+              <div style={{fontWeight:800,fontSize:15,color:s.color}}>{s.val}</div>
+              <div style={{fontSize:10,color:C.muted}}>{s.lbl}</div>
+            </div>
+          ))}
+        </div>
+        {run.demo_mode&&<span className="badge" style={{background:"#FEF3C7",color:"#92400E"}}>Demo mode</span>}
+        <span style={{fontSize:11,color:C.muted}}>{open?"▲":"▼"}</span>
+      </div>
+
+      {open&&(
+        <div className="hist-actions">
+          {(run.actions||[]).map((a,i)=>(
+            <div key={i} className="hist-action-row">
+              <span className="channel-icon">{chIcon(a.channel)}</span>
+              <span style={{fontWeight:700,minWidth:180}}>{a.customer}</span>
+              <span className="tp-badge">{a.touchpoint||"—"}</span>
+              {a.channel==="email"&&<span style={{fontSize:11,color:C.muted,flex:1}} title={a.subject}>{a.subject||"—"}</span>}
+              {a.channel==="email"&&<span style={{fontSize:10,color:C.muted}}>→ {a.actual_to||a.to}</span>}
+              {a.note&&<span style={{fontSize:11,color:C.muted,flex:1}}>{a.note}</span>}
+              <span style={{fontSize:10,fontWeight:700,color:stColor(a.status)}}>{a.status}</span>
+              <span style={{fontSize:10,color:C.muted,marginLeft:"auto"}}>{fmtDate(a.timestamp)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════
+// MAIN APP
+// ════════════════════════════════════════════════════════════════════
+function App() {
+  const [tab,setTab]           = useState("dashboard");
+  const [rules,setRules]       = useState(RULES_INIT);
+  const [overrides,setOverrides] = useState(initOverrides);
+  const [running,setRunning]   = useState(false);
+  const [runDone,setRunDone]   = useState(false);
+  const [execLog,setExecLog]   = useState([]);
+  const [runResult,setRunResult] = useState(null);
+  const [history,setHistory]   = useState([]);
+  const [histLoading,setHistLoading] = useState(false);
+  const [backend,setBackend]   = useState("checking"); // "checking"|"live"|"offline"
+  const [backendInfo,setBackendInfo] = useState(null);
+
+  const totalAR = INVOICES.reduce((s,i)=>s+i.amount,0);
+  const overdue = INVOICES.filter(i=>i.daysOverdue>0).reduce((s,i)=>s+i.amount,0);
+  const activeCount = Object.values(overrides).filter(o=>o.active).length;
+
+  // Check backend on load
+  useEffect(()=>{
+    fetch(`${API}/api/health`,{signal:AbortSignal.timeout(2000)})
+      .then(r=>r.json())
+      .then(d=>{setBackend("live");setBackendInfo(d);})
+      .catch(()=>setBackend("offline"));
+  },[]);
+
+  // Load history when tab opens
+  useEffect(()=>{
+    if(tab==="history"&&backend==="live"){
+      setHistLoading(true);
+      fetch(`${API}/api/history`)
+        .then(r=>r.json())
+        .then(d=>{setHistory(d);setHistLoading(false);})
+        .catch(()=>setHistLoading(false));
+    }
+  },[tab,backend]);
+
+  // ── Run agent ──────────────────────────────────────────────────
+  const runAgent = async () => {
+    setRunning(true); setRunDone(false); setExecLog([]); setRunResult(null);
+
+    if(backend==="live"){
+      // Real run — call Flask API
+      try {
+        const resp = await fetch(`${API}/api/run`,{
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({invoices:INVOICES, overrides}),
+        });
+        const data = await resp.json();
+        // Replay actions as animated log
+        const actions = data.actions||[];
+        actions.forEach((a,i)=>{
+          setTimeout(()=>{
+            setExecLog(prev=>[...prev,{
+              icon: a.channel==="email"?"📧":a.channel==="sms"?"💬":a.channel==="call"?"📞":"⏭",
+              customer: a.customer,
+              action: a.channel==="email"?`${a.touchpoint} email (${a.tone}) → ${a.actual_to||a.to}`:
+                       a.channel==="sms"?`${a.touchpoint} SMS queued → ${a.to}`:
+                       a.channel==="call"?`${a.touchpoint} call queued`:
+                       "Marked for manual handling — skipped",
+              status: a.status,
+            }]);
+            if(i===actions.length-1){setRunning(false);setRunDone(true);setRunResult(data.summary);}
+          },(i+1)*600);
+        });
+        if(actions.length===0){setRunning(false);setRunDone(true);setRunResult(data.summary);}
+      } catch(e) {
+        setRunning(false);
+        alert("Could not reach agent server. Is agent_server.py running?");
+      }
+    } else {
+      // Simulated run (no backend)
+      SIMULATED_LOG.forEach((e,i)=>{
+        setTimeout(()=>{
+          setExecLog(prev=>[...prev,e]);
+          if(i===SIMULATED_LOG.length-1){
+            setRunning(false);setRunDone(true);
+            setRunResult({emails_sent:3,emails_failed:0,sms_queued:2,calls_queued:1,skipped:0});
+          }
+        },(i+1)*700);
+      });
+    }
+  };
+
+  const TABS = [
+    {id:"dashboard",label:"📊  Dashboard"},
+    {id:"worklist", label:"🤖  Agent Worklist"},
+    {id:"control",  label:"⚙️  Control Center"},
+    {id:"execution",label:"▶️  Run Agent"},
+    {id:"responses",label:"📥  Responses"},
+    {id:"history",  label:"📋  History"},
+  ];
+
+  const today=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+
+  return (
+    <div style={{minHeight:"100vh",background:C.gray}}>
+
+      {/* ── Header ── */}
+      <div style={{background:C.maroon,padding:"12px 28px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12}}>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <div style={{fontSize:20,fontWeight:900,color:C.gold}}>cashflowagent<span style={{color:"#fff",fontWeight:400}}>.ai</span></div>
+          <div style={{width:1,height:24,background:"rgba(255,255,255,0.25)"}}/>
+          <div style={{fontSize:13,color:"rgba(255,255,255,0.7)"}}>{COMPANY}</div>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+          {/* Backend status pill */}
+          {backend==="checking"&&<div className="backend-checking">⏳ Connecting...</div>}
+          {backend==="live"&&(
+            <div className="backend-live">
+              ✓ Live — {backendInfo?.demo_mode?"Demo mode (emails → "+backendInfo?.test_email+")":"Production"}
+            </div>
+          )}
+          {backend==="offline"&&(
+            <div className="backend-off">⚠ Simulation only — start agent_server.py to send real emails</div>
+          )}
+          <div style={{fontSize:12,color:"rgba(255,255,255,0.6)"}}>Last run: Today 7:14 AM</div>
+          <div style={{background:C.gold,color:C.maroon,fontSize:12,fontWeight:700,padding:"6px 14px",borderRadius:20}}>{today}</div>
+        </div>
+      </div>
+
+      {/* ── Tabs ── */}
+      <div style={{background:"#fff",borderBottom:`1px solid ${C.border}`,padding:"0 28px",display:"flex",gap:4,overflowX:"auto"}}>
+        {TABS.map(t=>(
+          <button key={t.id} className={"tab-btn"+(tab===t.id?" active":"")} onClick={()=>setTab(t.id)}>{t.label}</button>
+        ))}
+      </div>
+
+      {/* ── Content ── */}
+      <div style={{padding:24,maxWidth:1280,margin:"0 auto"}}>
+
+        {/* ══════ DASHBOARD ══════ */}
+        {tab==="dashboard"&&(
+          <div>
+            <div style={{display:"flex",gap:16,marginBottom:24,flexWrap:"wrap"}}>
+              <MetricCard label="Total AR"            value={fmt(totalAR)}     sub="15 open invoices"         color="#111"   trend={5}/>
+              <MetricCard label="Overdue"             value={fmt(overdue)}     sub="9 invoices past due"      color={C.red}  trend={12}/>
+              <MetricCard label="Current"             value={fmt(totalAR-overdue)} sub="On track"             color={C.green}/>
+              <MetricCard label="Expected This Month" value={fmt(215600)}      sub="Next 30 days (85% conf.)" color={C.blue}/>
+              <MetricCard label="DSO"                 value="42 days"          sub="Industry avg: 35 days"    color={C.orange} trend={7}/>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"2fr 1fr",gap:20,marginBottom:24}}>
+              <div className="card">
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+                  <div>
+                    <div style={{fontWeight:800,fontSize:16}}>13-Week Cashflow Forecast</div>
+                    <div style={{fontSize:12,color:C.muted}}>Expected cash inflows · Confidence band shown</div>
+                  </div>
+                  <div style={{display:"flex",gap:14,fontSize:11}}>
+                    <span><span className="dot" style={{background:C.maroon}}/>Expected</span>
+                    <span><span className="dot" style={{background:"#CBD5E1"}}/>Range</span>
+                  </div>
+                </div>
+                <ForecastChart/>
+              </div>
+              <div className="card">
+                <div style={{fontWeight:800,fontSize:16,marginBottom:4}}>AR Aging</div>
+                <div style={{fontSize:12,color:C.muted,marginBottom:16}}>by outstanding balance</div>
+                <AgingChart/>
+              </div>
+            </div>
+            <div className="card">
+              <div style={{fontWeight:800,fontSize:16,marginBottom:16}}>⚠️  Top Accounts Needing Attention</div>
+              <div style={{overflowX:"auto"}}>
+                <table>
+                  <thead>
+                    <tr style={{background:C.gray}}>
+                      {["Invoice","Customer","Amount","Days Overdue","Touchpoint","Sentiment","Priority"].map(h=>(
+                        <th key={h} style={{padding:"8px 12px",fontWeight:700,fontSize:11,color:C.muted,textTransform:"uppercase",whiteSpace:"nowrap"}}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...INVOICES].filter(i=>i.daysOverdue>0).sort((a,b)=>b.priority-a.priority).slice(0,6).map((inv,i)=>{
+                      const sb=sentimentBadge(inv.sentiment);
+                      return (
+                        <tr key={inv.id} style={{borderBottom:`1px solid ${C.border}`,background:i%2===0?"#fff":"#FAFAFA"}}>
+                          <td style={{padding:"10px 12px",fontWeight:600,color:C.maroon,whiteSpace:"nowrap"}}>{inv.id}</td>
+                          <td style={{padding:"10px 12px"}}>{inv.customer}</td>
+                          <td style={{padding:"10px 12px",fontWeight:700,whiteSpace:"nowrap"}}>{fmt(inv.amount)}</td>
+                          <td style={{padding:"10px 12px"}}><span style={{color:agingColor(inv.daysOverdue),fontWeight:700}}>{inv.daysOverdue}d</span></td>
+                          <td style={{padding:"10px 12px"}}><span className="tp-badge">{inv.touchpoint}</span></td>
+                          <td style={{padding:"10px 12px"}}><span className="badge" style={{background:sb.bg,color:sb.color}}>{sb.label}</span></td>
+                          <td style={{padding:"10px 12px"}}>
+                            <div style={{display:"flex",alignItems:"center",gap:8,minWidth:100}}>
+                              <div className="priority-bar"><div className="priority-fill" style={{width:`${inv.priority}%`,background:inv.priority>85?C.red:inv.priority>70?C.orange:C.yellow}}/></div>
+                              <span style={{fontSize:11,fontWeight:700}}>{inv.priority}</span>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══════ AGENT WORKLIST ══════ */}
+        {tab==="worklist"&&(
+          <div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:12}}>
+              <div>
+                <div style={{fontSize:20,fontWeight:800}}>AI-Prioritized Worklist</div>
+                <div style={{fontSize:13,color:C.muted,marginTop:2}}>Click any row to adjust tone, channels, or priority before running</div>
+              </div>
+              <div style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}>
+                <div style={{fontSize:13,color:C.muted}}>
+                  <strong style={{color:C.green}}>{activeCount}</strong> active &nbsp;·&nbsp;
+                  <strong style={{color:C.orange}}>{INVOICES.length-activeCount}</strong> skipped
+                </div>
+                <button className="run-selected-btn" onClick={()=>setTab("execution")}>
+                  ▶ Run {activeCount} selected →
+                </button>
+              </div>
+            </div>
+            <div style={{background:"#EFF6FF",border:"1px solid #BFDBFE",borderRadius:8,padding:"10px 16px",marginBottom:16,fontSize:12,color:"#1D4ED8",display:"flex",gap:10,alignItems:"center"}}>
+              <span style={{fontSize:18}}>💡</span>
+              <span>Toggle the <strong>green switch</strong> to skip an invoice. Click <strong>▼ Edit / adjust</strong> to change tone, channels, priority, or email address per account.</span>
+            </div>
+            {[...INVOICES].sort((a,b)=>b.priority-a.priority).map(inv=>(
+              <WorklistRow key={inv.id} inv={inv} ov={overrides[inv.id]}
+                setOv={fn=>setOverrides(p=>({...p,[inv.id]:fn(p[inv.id])}))}/>
+            ))}
+          </div>
+        )}
+
+        {/* ══════ CONTROL CENTER ══════ */}
+        {tab==="control"&&(
+          <div>
+            <div style={{fontSize:20,fontWeight:800,marginBottom:4}}>Control Center</div>
+            <div style={{fontSize:13,color:C.muted,marginBottom:24}}>Configure touchpoint rules · Set channels · Define thresholds</div>
+            <div className="card" style={{marginBottom:20}}>
+              <div style={{fontWeight:700,fontSize:15,marginBottom:16}}>⚙️ Global Settings</div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:12}}>
+                {[
+                  {label:"Auto-send emails (confidence ≥ 75%)",on:true},
+                  {label:"Auto-send SMS (confidence ≥ 80%)",   on:true},
+                  {label:"Require human approval for calls",    on:true},
+                  {label:"Auto-write ERP on PTP detected",      on:true},
+                  {label:"Pause dunning on active disputes",     on:true},
+                  {label:"Escalate >$50K to AR manager",        on:false},
+                ].map(s=>(
+                  <div key={s.label} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 14px",background:C.gray,borderRadius:8,gap:12}}>
+                    <span style={{fontSize:12}}>{s.label}</span>
+                    <Toggle on={s.on}/>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="card">
+              <div style={{fontWeight:700,fontSize:15,marginBottom:16}}>📋 Touchpoint Rules</div>
+              <div style={{overflowX:"auto"}}>
+                <table style={{minWidth:700}}>
+                  <thead>
+                    <tr style={{background:C.gray}}>
+                      {["ID","Trigger","On","Email","SMS","Call","Min Amt","Tone"].map(h=>(
+                        <th key={h} style={{padding:"10px 14px",fontSize:11,fontWeight:700,color:C.muted,textTransform:"uppercase",whiteSpace:"nowrap"}}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rules.map((r,i)=>(
+                      <tr key={r.id} style={{borderBottom:`1px solid ${C.border}`,background:i%2===0?"#fff":"#FAFAFA"}}>
+                        <td style={{padding:"12px 14px"}}><span className="tp-badge">{r.id}</span></td>
+                        <td style={{padding:"12px 14px",fontSize:12,whiteSpace:"nowrap"}}>{r.label}</td>
+                        <td style={{padding:"12px 14px"}}><Toggle on={r.enabled} onChange={()=>setRules(p=>p.map(x=>x.id===r.id?{...x,enabled:!x.enabled}:x))}/></td>
+                        <td style={{padding:"12px 14px"}}><Toggle on={r.email} onColor={C.blue} onChange={()=>setRules(p=>p.map(x=>x.id===r.id?{...x,email:!x.email}:x))}/></td>
+                        <td style={{padding:"12px 14px"}}><Toggle on={r.sms} onColor={C.teal} onChange={()=>setRules(p=>p.map(x=>x.id===r.id?{...x,sms:!x.sms}:x))}/></td>
+                        <td style={{padding:"12px 14px"}}><Toggle on={r.call} onColor={C.purple} onChange={()=>setRules(p=>p.map(x=>x.id===r.id?{...x,call:!x.call}:x))}/></td>
+                        <td style={{padding:"12px 14px",fontSize:12}}>{r.minAmount>0?fmt(r.minAmount):"—"}</td>
+                        <td style={{padding:"12px 14px",fontSize:11,fontWeight:600,color:
+                          r.tone.includes("Legal")?C.red:r.tone.includes("Serious")?C.red:
+                          r.tone.includes("Assertive")?C.orange:r.tone.includes("Firm")?C.orange:
+                          r.tone.includes("Gentle")||r.tone.includes("Soft")?C.yellow:C.green
+                        }}>{r.tone}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══════ RUN AGENT ══════ */}
+        {tab==="execution"&&(
+          <div>
+            <div style={{fontSize:20,fontWeight:800,marginBottom:4}}>Agent Execution</div>
+            <div style={{fontSize:13,color:C.muted,marginBottom:16}}>Agent will process {activeCount} invoices based on your worklist selections</div>
+
+            {/* Mode banner */}
+            {backend==="live"
+              ? <div className="live-banner">
+                  <span style={{fontSize:18}}>✅</span>
+                  <span><strong>Live mode</strong> — emails will be sent via Gmail{backendInfo?.demo_mode?` to ${backendInfo?.test_email} (demo mode)`:" to actual customer addresses"}. SMS queued pending Twilio verification.</span>
+                </div>
+              : <div className="sim-banner">
+                  <span style={{fontSize:18}}>⚠️</span>
+                  <span><strong>Simulation only</strong> — no emails or SMS will actually be sent. To send real emails, run <code>python agent_server.py</code> in your terminal first.</span>
+                </div>
+            }
+
+            <div className="card" style={{textAlign:"center",padding:40,marginBottom:24}}>
+              <div style={{fontSize:48,marginBottom:12}}>🤖</div>
+              <div style={{fontSize:18,fontWeight:800,marginBottom:8}}>{runDone?"✅ Run Complete":running?"Agent Running…":"Ready to Run"}</div>
+              <div style={{fontSize:13,color:C.muted,marginBottom:8}}>
+                {activeCount} invoices active · {INVOICES.length-activeCount} skipped
+              </div>
+              <div style={{fontSize:12,color:C.muted,marginBottom:24}}>
+                {backend==="live"?"Real emails will be sent":"Simulated run — no emails sent"}
+              </div>
+              <button className="run-btn" onClick={runAgent} disabled={running}>
+                {running?"⏳  Running…":runDone?"▶  Run Again":`▶  Run Agent (${activeCount} invoices)`}
+              </button>
+            </div>
+
+            {execLog.length>0&&(
+              <div style={{background:"#1E1E1E",borderRadius:10,padding:20,marginBottom:24}}>
+                <div style={{fontWeight:700,fontSize:14,color:C.gold,marginBottom:16}}>
+                  {running?"⏳  Agent Running…":"✅  Run Complete — "+execLog.length+" actions"}
+                  {!running&&backend!=="live"&&<span style={{fontWeight:400,color:"#FCD34D",marginLeft:8}}>(simulated)</span>}
+                </div>
+                {execLog.map((e,i)=>(
+                  <div key={i} className="exec-row">
+                    <span style={{fontSize:18}}>{e.icon}</span>
+                    {e.time&&<span style={{color:"#888",fontSize:11,fontFamily:"monospace",minWidth:70}}>{e.time}</span>}
+                    <span style={{fontSize:12,color:"#ccc",flex:1}}><strong style={{color:"#fff"}}>{e.customer}</strong> — {e.action}</span>
+                    <span className="status-pill" style={{
+                      background:e.status==="delivered"?"#14532D":e.status==="queued"?"#1E3A5F":e.status==="skipped"?"#374151":"#78350F",
+                      color:     e.status==="delivered"?"#86EFAC":e.status==="queued"?"#93C5FD":e.status==="skipped"?"#9CA3AF":"#FCD34D",
+                    }}>{e.status}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {runDone&&runResult&&(
+              <div style={{display:"flex",gap:16,flexWrap:"wrap"}}>
+                {[
+                  {label:"Emails Sent",   value:runResult.emails_sent,   icon:"📧",color:C.blue  },
+                  {label:"Emails Failed", value:runResult.emails_failed||0,icon:"❌",color:C.red  },
+                  {label:"SMS Queued",    value:runResult.sms_queued,    icon:"💬",color:C.teal  },
+                  {label:"Calls Queued",  value:runResult.calls_queued,  icon:"📞",color:C.purple},
+                  {label:"Skipped",       value:runResult.skipped,       icon:"⏭",color:C.muted },
+                ].map(s=>(
+                  <div key={s.label} style={{background:"#fff",border:`1px solid ${C.border}`,borderRadius:10,padding:"16px 20px",flex:"1 1 110px",textAlign:"center"}}>
+                    <div style={{fontSize:26}}>{s.icon}</div>
+                    <div style={{fontSize:28,fontWeight:800,color:s.color}}>{s.value}</div>
+                    <div style={{fontSize:11,color:C.muted,fontWeight:600}}>{s.label}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ══════ RESPONSES ══════ */}
+        {tab==="responses"&&(
+          <div>
+            <div style={{fontSize:20,fontWeight:800,marginBottom:4}}>Response Center</div>
+            <div style={{fontSize:13,color:C.muted,marginBottom:24}}>All inbound replies — email, SMS, and call recordings — automatically captured and acted on</div>
+            {RESPONSES.map((r,i)=>(
+              <div key={i} style={{background:"#fff",borderRadius:10,border:`1px solid ${C.border}`,borderLeft:`4px solid ${r.color}`,padding:18,marginBottom:12}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:16}}>
+                  <div style={{flex:1}}>
+                    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:6,flexWrap:"wrap"}}>
+                      <span style={{fontSize:18}}>{r.icon}</span>
+                      <span style={{fontWeight:700,fontSize:14}}>{r.customer}</span>
+                      <span className="badge" style={{background:C.gray,color:C.muted}}>{r.channel}</span>
+                      <span className="badge" style={{background:r.color+"22",color:r.color}}>{r.intent.replace(/_/g," ").toUpperCase()}</span>
+                    </div>
+                    <div style={{fontSize:13,color:"#374151",marginBottom:8,fontStyle:"italic"}}>"{r.message}"</div>
+                    <div style={{fontSize:12,background:"#F0FDF4",color:"#166534",padding:"6px 12px",borderRadius:6,display:"inline-block"}}>
+                      ✅ Action taken: {r.action}
+                    </div>
+                  </div>
+                  <div style={{fontSize:11,color:C.muted,whiteSpace:"nowrap"}}>Today {r.time}</div>
+                </div>
+              </div>
+            ))}
+            <div style={{background:"#1E1E1E",borderRadius:10,padding:20,marginTop:8}}>
+              <div style={{color:C.gold,fontWeight:700,fontSize:14,marginBottom:16}}>📞 Call Recording — NLP Extraction Detail</div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(200px,1fr))",gap:16}}>
+                {[
+                  {label:"PROMISE TO PAY",  value:"$48,750 by March 28", conf:"91%",color:C.green},
+                  {label:"DISPUTE",         value:"None detected",        conf:null, color:"#555"},
+                  {label:"DISCOUNT REQUEST",value:"None mentioned",       conf:null, color:"#555"},
+                  {label:"SENTIMENT",       value:"Cooperative · Willing",conf:"88%",color:C.teal},
+                ].map(f=>(
+                  <div key={f.label} style={{background:"#2D2D2D",borderRadius:8,padding:"12px 14px"}}>
+                    <div style={{fontSize:10,fontWeight:700,color:f.color,letterSpacing:1,marginBottom:4}}>{f.label}</div>
+                    <div style={{fontSize:13,color:"#fff",fontWeight:600}}>{f.value}</div>
+                    {f.conf&&<div style={{fontSize:11,color:"#888",marginTop:2}}>Confidence: {f.conf}</div>}
+                  </div>
+                ))}
+              </div>
+              <div style={{marginTop:16,padding:"10px 14px",background:"#14532D",borderRadius:8,color:"#86EFAC",fontSize:12,fontWeight:700}}>
+                ✅ ERP updated · PTP $48,750 → Mar 28 written to Microsoft Dynamics · Dunning paused
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══════ HISTORY ══════ */}
+        {tab==="history"&&(
+          <div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20,flexWrap:"wrap",gap:12}}>
+              <div>
+                <div style={{fontSize:20,fontWeight:800}}>Agent Run History</div>
+                <div style={{fontSize:13,color:C.muted,marginTop:2}}>Full audit trail of every action the agent has taken</div>
+              </div>
+              {backend==="live"&&(
+                <button style={{background:"none",border:`1px solid ${C.border}`,borderRadius:8,padding:"8px 16px",fontSize:12,color:C.muted,cursor:"pointer"}}
+                  onClick={()=>{
+                    setHistLoading(true);
+                    fetch(`${API}/api/history`).then(r=>r.json()).then(d=>{setHistory(d);setHistLoading(false);}).catch(()=>setHistLoading(false));
+                  }}>↻ Refresh</button>
+              )}
+            </div>
+
+            {backend!=="live"&&(
+              <div className="sim-banner" style={{marginBottom:20}}>
+                <span style={{fontSize:18}}>ℹ️</span>
+                <span>History is stored by the backend server. Start <code>agent_server.py</code> and run the agent to see real history here.</span>
+              </div>
+            )}
+
+            {histLoading&&<div style={{textAlign:"center",padding:40,color:C.muted}}>Loading history...</div>}
+
+            {!histLoading&&history.length===0&&(
+              <div style={{textAlign:"center",padding:60,color:C.muted}}>
+                <div style={{fontSize:40,marginBottom:12}}>📋</div>
+                <div style={{fontWeight:700,marginBottom:4}}>No runs yet</div>
+                <div style={{fontSize:13}}>Run the agent from the Run Agent tab to see history here.</div>
+              </div>
+            )}
+
+            {!histLoading&&history.map(run=>(
+              <HistoryRunCard key={run.run_id} run={run}/>
+            ))}
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App/>);
+</script>
+</body>
+</html>
